@@ -1,0 +1,122 @@
+{
+  "mode": "mock",
+  "plan": [
+    {
+      "step_id": 1,
+      "skill": "document_ingest",
+      "purpose": "解析全部零散资料并抽取带来源的事实",
+      "depends_on": [],
+      "optional": false,
+      "condition": ""
+    },
+    {
+      "step_id": 2,
+      "skill": "risk_detection",
+      "purpose": "基于事实库识别客服风险",
+      "depends_on": [
+        1
+      ],
+      "optional": false,
+      "condition": ""
+    },
+    {
+      "step_id": 4,
+      "skill": "cross_check",
+      "purpose": "运行时重规划：检测到 2 项高危风险，插入跨来源一致性核验",
+      "depends_on": [
+        2
+      ],
+      "optional": false,
+      "condition": ""
+    },
+    {
+      "step_id": 3,
+      "skill": "report_compose",
+      "purpose": "汇总生成报告与待办并执行事实校验",
+      "depends_on": [
+        2,
+        4
+      ],
+      "optional": false,
+      "condition": ""
+    }
+  ],
+  "steps": [
+    {
+      "type": "execute",
+      "step_id": 1,
+      "skill": "document_ingest",
+      "purpose": "解析全部零散资料并抽取带来源的事实",
+      "depends_on": [],
+      "ok": true,
+      "attempts": 1,
+      "elapsed_ms": 1.29,
+      "error": "",
+      "observation": "抽取 17 条事实"
+    },
+    {
+      "type": "execute",
+      "step_id": 2,
+      "skill": "risk_detection",
+      "purpose": "基于事实库识别客服风险",
+      "depends_on": [
+        1
+      ],
+      "ok": true,
+      "attempts": 1,
+      "elapsed_ms": 6.74,
+      "error": "",
+      "observation": "识别 11 项风险（高 2）"
+    },
+    {
+      "type": "replan",
+      "reason": "发现 2 项高危风险，规则触发动态重规划",
+      "inserted_skill": "cross_check",
+      "inserted_step_id": 4,
+      "trigger_risks": [
+        "客诉升级",
+        "响应超时"
+      ]
+    },
+    {
+      "type": "execute",
+      "step_id": 4,
+      "skill": "cross_check",
+      "purpose": "运行时重规划：检测到 2 项高危风险，插入跨来源一致性核验",
+      "depends_on": [
+        2
+      ],
+      "ok": true,
+      "attempts": 1,
+      "elapsed_ms": 0.09,
+      "error": "",
+      "observation": "发现 4 项跨来源矛盾"
+    },
+    {
+      "type": "execute",
+      "step_id": 3,
+      "skill": "report_compose",
+      "purpose": "汇总生成报告与待办并执行事实校验",
+      "depends_on": [
+        2,
+        4
+      ],
+      "ok": true,
+      "attempts": 1,
+      "elapsed_ms": 1.07,
+      "error": "",
+      "observation": "生成报告，含 15 条待办"
+    }
+  ],
+  "errors": [],
+  "final_status": "success",
+  "metadata": {
+    "total_elapsed_ms": 9.62,
+    "tools_available": [
+      "document_ingest",
+      "risk_detection",
+      "cross_check",
+      "report_compose"
+    ]
+  }
+}
