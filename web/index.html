@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>聚阳客服业务分析 Agent · 演示运营台</title>
+<style>
+  :root {
+    --navy:#101b2d; --navy2:#1b2b45; --brand:#2f7d6e; --brand2:#43aa8b;
+    --danger:#dc2626; --warn:#d97706; --info:#0284c7;
+    --bg:#eef2f6; --card:#fff; --line:#e2e8f0; --text:#1e293b; --muted:#64748b;
+    --shadow:0 1px 3px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.05);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+       background:var(--bg);color:var(--text);font-size:14px;line-height:1.55}
+  a{color:inherit;text-decoration:none}
+
+  .topbar{background:linear-gradient(110deg,var(--navy),var(--navy2));color:#fff;
+          padding:13px 26px;display:flex;align-items:center;justify-content:space-between;
+          box-shadow:0 2px 12px rgba(0,0,0,.15)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#43aa8b,#2f7d6e);
+        display:grid;place-items:center;font-size:19px;font-weight:700}
+  .brand h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.3px}
+  .brand small{display:block;font-size:11px;opacity:.62;margin-top:1px}
+  .top-actions{display:flex;align-items:center;gap:14px}
+  .health{font-size:12px;opacity:.82}
+  .demo-btn{background:linear-gradient(135deg,#43aa8b,#2f7d6e);color:#fff;border:0;
+            border-radius:7px;padding:9px 16px;font-weight:600;cursor:pointer;font-size:13px}
+  .demo-btn:hover{filter:brightness(1.08)}
+
+  .app{display:grid;grid-template-columns:300px 1fr;gap:18px;padding:18px;max-width:1680px;margin:0 auto}
+  .sidebar{min-width:0}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;
+         padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .panel h3{margin:0 0 12px;font-size:13px;color:var(--navy);letter-spacing:.3px;
+            display:flex;align-items:center;gap:7px}
+  .panel h3:before{content:"";width:3px;height:14px;background:var(--brand);border-radius:2px}
+  label{display:block;font-size:11px;color:var(--muted);margin:9px 0 4px}
+  input,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;
+                 font-size:12.5px;font-family:inherit;background:#fbfcfe;color:var(--text)}
+  textarea{min-height:72px;resize:vertical;line-height:1.5}
+  input:focus,textarea:focus{outline:2px solid rgba(47,125,110,.2);border-color:var(--brand)}
+  .btn{width:100%;padding:9px;border:0;border-radius:6px;background:var(--brand);color:#fff;
+       font-size:13px;font-weight:600;cursor:pointer;margin-top:8px}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:#f1f5f9;color:var(--text);border:1px solid var(--line)}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .status-line{font-size:11px;color:var(--muted);margin-top:8px;min-height:16px}
+
+  .nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;
+            font-size:12.5px;color:var(--muted);cursor:pointer;margin-bottom:3px}
+  .nav-item:hover{background:#f1f5f9;color:var(--text)}
+  .nav-item .num{width:19px;height:19px;border-radius:50%;background:#e8f4f0;color:var(--brand);
+                 display:grid;place-items:center;font-size:10px;font-weight:700;flex:none}
+  .nav-item.active{background:#e8f4f0;color:#1d5f55;font-weight:600}
+
+  .report-item{padding:9px 11px;border:1px solid var(--line);border-radius:7px;margin-bottom:7px;
+               cursor:pointer;background:#fbfcfe;transition:.15s}
+  .report-item:hover{border-color:var(--brand);background:#f0f7f5}
+  .report-item.active{border-color:var(--brand);background:#e8f4f0;box-shadow:inset 3px 0 0 var(--brand)}
+  .report-item .t{font-size:12px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;
+                  -webkit-box-orient:vertical;overflow:hidden}
+  .report-item .m{font-size:10.5px;color:var(--muted);margin-top:4px}
+
+  main{min-width:0}
+  .section{background:var(--card);border:1px solid var(--line);border-radius:12px;
+           padding:20px 22px;margin-bottom:16px;box-shadow:var(--shadow);scroll-margin-top:16px}
+  .section.flash{animation:flash 1.3s ease}
+  @keyframes flash{0%{box-shadow:0 0 0 3px rgba(67,170,139,.5)}100%{box-shadow:var(--shadow)}}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;
+            padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .sec-head h2{margin:0;font-size:15px;color:var(--navy);display:flex;align-items:center;gap:9px}
+  .sec-head h2 .idx{background:var(--navy);color:#fff;width:22px;height:22px;border-radius:6px;
+                    display:grid;place-items:center;font-size:11px;font-weight:700}
+  .sec-head .sub{font-size:11px;color:var(--muted)}
+  .sec-desc{font-size:12px;color:var(--muted);margin:-4px 0 14px}
+
+  .summary{background:linear-gradient(135deg,#f0f7f5,#f8fbfa);border:1px solid #d5e9e2;
+           border-radius:9px;padding:14px 16px;line-height:1.85;font-size:13px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;margin-top:14px}
+  .kpi{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:12px 14px}
+  .kpi b{display:block;font-size:23px;color:var(--navy);line-height:1.1}
+  .kpi span{font-size:11px;color:var(--muted)}
+  .kpi.hl{background:#eef7f4;border-color:#c9e6dc}
+  .kpi.hl b{color:var(--brand)}
+
+  .dist{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+  .dist-row{display:flex;align-items:center;gap:10px;font-size:12px}
+  .dist-row .lb{width:64px;color:var(--muted)}
+  .dist-bar{flex:1;height:9px;background:#f1f5f9;border-radius:5px;overflow:hidden}
+  .dist-bar i{display:block;height:100%;border-radius:5px}
+  .dist-row .cnt{width:28px;text-align:right;font-weight:600}
+
+  .timeline{position:relative;padding-left:30px}
+  .timeline:before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:#e2e8f0}
+  .tl-item{position:relative;margin-bottom:14px}
+  .tl-item:before{content:"";position:absolute;left:-24px;top:5px;width:11px;height:11px;
+                  border-radius:50%;background:var(--brand);border:2px solid #fff;
+                  box-shadow:0 0 0 2px #c9e6dc}
+  .tl-item.replan:before{background:var(--warn);box-shadow:0 0 0 2px #fde3bd}
+  .tl-item.fail:before{background:var(--danger);box-shadow:0 0 0 2px #fecaca}
+  .tl-item .tl-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .tl-item .step{font-size:11px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .tl-item .tool{font-weight:600;font-size:13px;color:var(--navy)}
+  .tl-item .obs{font-size:12px;color:var(--text);margin-top:4px}
+  .tl-item .why{font-size:11.5px;color:#92400e;background:#fff7ed;border:1px solid #fed7aa;
+                padding:6px 9px;border-radius:6px;margin-top:6px}
+  .badge{font-size:10px;padding:2px 7px;border-radius:4px;font-weight:600}
+  .badge.ok{background:#e8f6f0;color:#1d6b54}
+  .badge.err{background:#fee2e2;color:#b91c1c}
+  .badge.plan{background:#dbeafe;color:#1d4ed8}
+  .badge.replan{background:#fef3c7;color:#92400e}
+
+  .ground-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .gbox{border-radius:10px;padding:15px 16px;border:1px solid}
+  .gbox.bad{background:#fef2f2;border-color:#fecaca}
+  .gbox.good{background:#f0fdf4;border-color:#bbf7d0}
+  .gbox .glabel{font-size:11px;font-weight:700;letter-spacing:.4px;margin-bottom:9px;
+                display:flex;align-items:center;gap:6px}
+  .gbox.bad .glabel{color:#b91c1c}
+  .gbox.good .glabel{color:#15803d}
+  .gbox .quote{font-size:13px;line-height:1.7;background:#fff;border-radius:6px;padding:10px 12px;
+               border:1px dashed rgba(0,0,0,.08)}
+  .gbox .kv{font-size:11px;margin-top:9px;color:var(--muted)}
+  .gbox .kv code{background:#fff;padding:2px 5px;border-radius:3px;color:#b91c1c}
+  .verdict{margin-top:12px;background:#f8fafc;border:1px solid var(--line);border-radius:7px;
+           padding:10px 13px;font-size:12.5px}
+  .verdict b{color:var(--brand)}
+  .shield{display:flex;align-items:center;gap:8px;font-size:12px;color:#15803d;font-weight:600}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f8fafc;color:var(--muted);font-weight:600;font-size:11px;white-space:nowrap}
+  tr:hover td{background:#fbfcfe}
+  .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10.5px;font-weight:600;white-space:nowrap}
+  .tag.高,.tag.P0{background:#fee2e2;color:#b91c1c}
+  .tag.中,.tag.P1{background:#fef3c7;color:#92400e}
+  .tag.低,.tag.P2{background:#dbeafe;color:#1d4ed8}
+  .tag.ok{background:#dcfce7;color:#15803d}
+  .btn-mini{border:1px solid var(--line);background:#fff;border-radius:4px;padding:3px 8px;
+            font-size:11px;cursor:pointer;color:var(--text);white-space:nowrap}
+  .btn-mini:hover{border-color:var(--brand);color:var(--brand)}
+  .btn-mini.bad:hover{border-color:var(--danger);color:var(--danger)}
+  details{margin-top:5px}
+  summary{cursor:pointer;font-size:11px;color:#0284c7;outline:none}
+  .ev-list{margin:6px 0 0;padding:8px 10px;background:#f8fafc;border-radius:5px;
+           font-size:11px;color:var(--muted);line-height:1.7;word-break:break-all}
+  .empty{color:var(--muted);text-align:center;padding:30px 0;font-size:13px}
+
+  .toast{position:fixed;right:22px;bottom:22px;background:var(--navy);color:#fff;
+         padding:11px 17px;border-radius:8px;opacity:0;transition:.25s;pointer-events:none;z-index:99;
+         box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:13px}
+  .toast.show{opacity:1}
+  @media(max-width:1000px){
+    .app{grid-template-columns:1fr}
+    .ground-grid{grid-template-columns:1fr}
+    .brand h1{font-size:15px;white-space:nowrap}
+    .demo-btn{white-space:nowrap;font-size:12px;padding:8px 12px}
+    .health{display:none}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">聚</div>
+    <div><h1>客服业务分析 Agent</h1><small>深圳聚阳 · 运营演示台</small></div>
+  </div>
+  <div class="top-actions">
+    <span class="health" id="health">连接中...</span>
+    <button class="demo-btn" id="btnDemo">▶ 一键演示</button>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="panel">
+      <h3>触发分析</h3>
+      <label>API Key</label>
+      <input id="apiKey" value="juyang-local-2026">
+      <label>资料路径（逗号分隔）</label>
+      <textarea id="paths">data/chat_session.txt, data/tickets.csv, data/refunds.json</textarea>
+      <button class="btn" id="btnAnalyze">提交分析</button>
+      <button class="btn ghost" id="btnInbox">分析 inbox 目录</button>
+      <div class="status-line" id="analyzeStatus"></div>
+    </div>
+
+    <div class="panel">
+      <h3>演示导览 · 五个考察点</h3>
+      <div class="nav-item active" data-sec="sec-overview"><span class="num">0</span>业务概览</div>
+      <div class="nav-item" data-sec="sec-plan"><span class="num">1</span>任务规划与工具编排</div>
+      <div class="nav-item" data-sec="sec-grounding"><span class="num">2</span>大模型幻觉拦截</div>
+      <div class="nav-item" data-sec="sec-findings"><span class="num">3</span>业务理解 · 跨来源矛盾</div>
+      <div class="nav-item" data-sec="sec-risks"><span class="num">4</span>风险与待办清单</div>
+      <div class="nav-item" data-sec="sec-facts"><span class="num">5</span>可追溯事实与可观测性</div>
+    </div>
+
+    <div class="panel">
+      <h3>运行统计</h3>
+      <div id="stats" class="kpis" style="margin:0"></div>
+    </div>
+
+    <div class="panel">
+      <h3>历史报告</h3>
+      <div id="reportList"><div class="empty">加载中...</div></div>
+      <button class="btn ghost" id="btnRefresh">刷新列表</button>
+    </div>
+  </aside>
+
+  <main id="detail">
+    <div class="section"><div class="empty">请选择一份报告，或点击右上角「一键演示」</div></div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let currentId = null;
+let demoTimer = [];
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2400); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function tag(v){ return `<span class="tag ${esc(v)}">${esc(v)}</span>`; }
+
+async function api(path, options={}){
+  const opts=Object.assign({},options);
+  opts.headers=Object.assign({'Content-Type':'application/json'},opts.headers||{});
+  if(opts.method==='POST') opts.headers['X-API-Key']=$('apiKey').value.trim();
+  const resp=await fetch(path,opts);
+  const data=await resp.json();
+  if(!resp.ok) throw new Error(data.error||resp.statusText);
+  return data;
+}
+
+async function loadHealth(){
+  try{ const d=await api('/api/health');
+    $('health').textContent=`● 服务正常 ${d.time.slice(11,16)} · 调度${d.scheduler?'开启':'关闭'}`;
+  }catch(e){ $('health').textContent='● 服务不可用'; }
+}
+
+async function loadStats(){
+  try{ const d=await api('/api/stats');
+    const labels={runs:'报告',facts:'事实',risks:'风险',todos:'待办',open_todos:'待处理',findings:'矛盾',feedback:'反馈'};
+    $('stats').innerHTML=Object.keys(labels).map(k=>
+      `<div class="kpi"><b>${d[k]||0}</b><span>${labels[k]}</span></div>`).join('');
+  }catch(e){}
+}
+
+async function loadReports(){
+  try{ const d=await api('/api/reports');
+    if(!d.reports.length){ $('reportList').innerHTML='<div class="empty">暂无报告</div>'; return; }
+    $('reportList').innerHTML=d.reports.map(r=>
+      `<div class="report-item ${r.id===currentId?'active':''}" data-id="${esc(r.id)}">
+         <div class="t">${esc(r.summary||'')}</div>
+         <div class="m">${esc(r.id)} · ${esc(r.created_at)}</div>
+       </div>`).join('');
+    document.querySelectorAll('.report-item').forEach(el=>el.onclick=()=>loadReport(el.dataset.id));
+  }catch(e){ $('reportList').innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+
+function evidenceBlock(ids){
+  if(!ids||!ids.length) return '';
+  return `<details><summary>查看 ${ids.length} 条证据 ID</summary>
+    <div class="ev-list">${ids.map(esc).join('<br>')}</div></details>`;
+}
+
+function renderReport(d){
+  const m=d.metrics||{};
+  const levels=d.risks||[];
+  const cnt=l=>levels.filter(r=>r.level===l).length;
+  const dist=(l,color)=>`<div class="dist-row"><span class="lb">${l}风险</span>
+    <div class="dist-bar"><i style="width:${levels.length?cnt(l)/levels.length*100:0}%;background:${color}"></i></div>
+    <span class="cnt">${cnt(l)}</span></div>`;
+
+  const llm=d.llm_validation||{};
+  const issues=d.validation_issues||[];
+  const rawClaim=llm.raw_claim||'（无记录）';
+  const rawEv=llm.raw_evidence||[];
+  const action=llm.validation_action||'无';
+  const gbox = llm.raw_claim ? `
+    <div class="ground-grid">
+      <div class="gbox bad">
+        <div class="glabel">⚠ 模型原始输出</div>
+        <div class="quote">${esc(rawClaim)}</div>
+        <div class="kv">引用事实 ID：<code>${esc(rawEv.join(', ')||'（无）')}</code></div>
+      </div>
+      <div class="gbox good">
+        <div class="glabel">✓ 代码校验结果</div>
+        <div class="quote">${action==='drop_claim'?'该结论被整条丢弃，未进入报告正文':esc(llm.accepted_text||'结论未采纳')}</div>
+        <div class="kv">校验动作：<b>${esc(action)}</b> · 置信度 ${llm.confidence==null?'-':llm.confidence}</div>
+      </div>
+    </div>
+    <div class="verdict"><div class="shield">🛡 校验器判定：引用了不存在的事实 ID → 整条拒绝，并在报告中留痕</div>
+      ${issues.map(i=>`<div style="margin-top:6px;color:var(--muted);font-size:11.5px">
+        ${esc(i.claim_id)} · ${esc(i.issue)} · 动作 <b>${esc(i.action)}</b></div>`).join('')}
+    </div>` : '<div class="empty">本轮无 LLM 输出校验记录</div>';
+
+  const steps=(d.trace||{}).steps||[];
+  const plan=(d.trace||{}).plan||[];
+  const planHtml=plan.map(p=>`<span class="badge plan">#${p.step_id} ${esc(p.skill)}</span>`).join(' ');
+  const tl=steps.map(s=>{
+    if(s.type==='replan') return `<div class="tl-item replan">
+      <div class="tl-top"><span class="badge replan">运行时重规划</span>
+        <span class="tool">插入 ${esc(s.inserted_skill)}</span></div>
+      <div class="why">触发原因：${esc(s.reason)}　→　新步骤 #${s.inserted_step_id}</div></div>`;
+    return `<div class="tl-item ${s.ok===false?'fail':''}">
+      <div class="tl-top"><span class="step">#${esc(s.step_id)}</span>
+        <span class="tool">${esc(s.skill)}</span>
+        <span class="badge ${s.ok===false?'err':'ok'}">${s.ok===false?'失败':'成功'}</span>
+        <span class="step">${s.elapsed_ms||0}ms · 重试 ${s.attempts||1} 次</span></div>
+      <div class="obs">${esc(s.observation||s.error||'')}</div></div>`;
+  }).join('');
+
+  const findRows=(d.findings||[]).map(f=>`<tr><td>${tag(f.severity)}</td><td><b>${esc(f.title)}</b></td>
+    <td>${esc(f.detail)}${evidenceBlock(f.evidence_ids)}</td></tr>`).join('');
+
+  const riskRows=(d.risks||[]).map(r=>`<tr><td>${tag(r.level)}</td><td>${esc(r.type)}</td>
+    <td>${esc(r.description)}${evidenceBlock(r.evidence_ids)}</td><td>${esc(r.suggestion)}</td>
+    <td>${feedbackBtns(r.id.split(':').pop(),'risk')}</td></tr>`).join('');
+
+  const todoRows=(d.todos||[]).map(t=>`<tr><td>${tag(t.priority)}</td><td><b>${esc(t.title)}</b></td>
+    <td>${esc(t.owner_hint)}</td><td>${esc(t.due_hint)}</td><td>${esc(t.status||'open')}</td>
+    <td>${feedbackBtns(t.id.split(':').pop(),'todo')}</td></tr>`).join('');
+
+  const factRows=(d.facts||[]).slice(0,30).map(f=>`<tr><td class="step">${esc(f.id.split(':').pop())}</td>
+    <td>${esc(f.source)}</td><td>${esc(f.source_type)}</td><td>${esc(f.content)}</td></tr>`).join('');
+
+  $('detail').innerHTML=`
+    <div class="section" id="sec-overview">
+      <div class="sec-head"><h2><span class="idx">0</span>执行摘要</h2><span class="sub">${esc(d.id)} · ${esc(d.llm_mode||'')}</span></div>
+      <div class="summary">${esc(d.summary)}</div>
+      <div class="kpis">
+        <div class="kpi"><b>${m.facts_total||0}</b><span>可追溯事实</span></div>
+        <div class="kpi"><b>${m.risks_total||0}</b><span>识别风险</span></div>
+        <div class="kpi"><b>${m.findings_total||0}</b><span>跨来源矛盾</span></div>
+        <div class="kpi"><b>${m.todos_total||0}</b><span>生成待办</span></div>
+        <div class="kpi hl"><b>${m.validation_dropped||0}</b><span>幻觉拦截</span></div>
+      </div>
+      <div class="dist">${dist('高','#dc2626')}${dist('中','#d97706')}${dist('低','#0284c7')}</div>
+    </div>
+
+    <div class="section" id="sec-plan">
+      <div class="sec-head"><h2><span class="idx">1</span>任务规划与工具编排</h2><span class="sub">考察点：自主规划 · 工具调用顺序</span></div>
+      <div class="sec-desc">Planner 生成初始计划，Agent 按依赖顺序调用工具；执行中根据中间结果动态重规划。</div>
+      <div style="margin-bottom:12px">初始计划：${planHtml}</div>
+      <div class="timeline">${tl}</div>
+    </div>
+
+    <div class="section" id="sec-grounding">
+      <div class="sec-head"><h2><span class="idx">2</span>大模型幻觉拦截</h2><span class="sub">考察点：幻觉处理 · 事实校验</span></div>
+      <div class="sec-desc">Mock LLM 故意编造一条"满意度下降至 71%"的结论并引用不存在的事实 ID，校验器在代码层拦截。</div>
+      ${gbox}
+    </div>
+
+    <div class="section" id="sec-findings">
+      <div class="sec-head"><h2><span class="idx">3</span>业务理解 · 跨来源矛盾</h2><span class="sub">考察点：业务理解深度</span></div>
+      <div class="sec-desc">单看一份资料发现不了的问题：承诺退款无流水、工单结案后仍有投诉、金额口径不一致。</div>
+      <table><thead><tr><th style="width:70px">严重度</th><th style="width:190px">矛盾类型</th><th>详情与证据</th></tr></thead>
+      <tbody>${findRows||'<tr><td colspan="3" class="empty">无矛盾</td></tr>'}</tbody></table>
+    </div>
+
+    <div class="section" id="sec-risks">
+      <div class="sec-head"><h2><span class="idx">4</span>风险清单与待办</h2><span class="sub">考察点：结构化输出 · 人机协同</span></div>
+      <h4 style="font-size:12px;color:var(--muted);margin:0 0 8px">风险（${levels.length}）</h4>
+      <table><thead><tr><th style="width:52px">等级</th><th style="width:140px">类型</th><th>描述</th><th style="width:220px">建议</th><th style="width:95px">反馈</th></tr></thead>
+      <tbody>${riskRows||'<tr><td colspan="5" class="empty">无</td></tr>'}</tbody></table>
+      <h4 style="font-size:12px;color:var(--muted);margin:20px 0 8px">待办（${(d.todos||[]).length}）</h4>
+      <table><thead><tr><th style="width:52px">优先级</th><th style="width:230px">事项</th><th style="width:130px">负责人</th><th style="width:90px">时限</th><th style="width:70px">状态</th><th style="width:95px">反馈</th></tr></thead>
+      <tbody>${todoRows||'<tr><td colspan="6" class="empty">无</td></tr>'}</tbody></table>
+    </div>
+
+    <div class="section" id="sec-facts">
+      <div class="sec-head"><h2><span class="idx">5</span>可追溯事实库</h2><span class="sub">考察点：工程落地 · 可审计</span></div>
+      <div class="sec-desc">每条结论都指向这里的事实 ID，可在报告中展开证据回溯到原始来源。</div>
+      <table><thead><tr><th style="width:170px">事实 ID</th><th style="width:140px">来源</th><th style="width:80px">类型</th><th>内容</th></tr></thead>
+      <tbody>${factRows||'<tr><td colspan="4" class="empty">无</td></tr>'}</tbody></table>
+    </div>`;
+}
+
+function feedbackBtns(id,type){
+  return `<button class="btn-mini" onclick="submitFeedback('${id}','${type}','valid')">有效</button>
+          <button class="btn-mini bad" onclick="submitFeedback('${id}','${type}','false_positive')">误报</button>`;
+}
+
+async function submitFeedback(id,type,verdict){
+  try{ await api('/api/feedback',{method:'POST',body:JSON.stringify({item_id:id,item_type:type,verdict,comment:'运营台标记'})});
+    toast('反馈已记录'); await loadStats();
+  }catch(e){ toast('反馈失败：'+e.message); }
+}
+
+async function loadReport(id){
+  try{ currentId=id; const d=await api('/api/reports/'+encodeURIComponent(id));
+    renderReport(d);
+    document.querySelectorAll('.report-item').forEach(el=>el.classList.toggle('active',el.dataset.id===id));
+  }catch(e){ toast('加载失败：'+e.message); }
+}
+
+async function runAnalyze(useInbox){
+  const btn=useInbox?$('btnInbox'):$('btnAnalyze'); btn.disabled=true;
+  $('analyzeStatus').textContent='分析中...';
+  try{ const payload=useInbox?{use_inbox:true}:{paths:$('paths').value.split(',').map(s=>s.trim()).filter(Boolean)};
+    const d=await api('/api/analyze',{method:'POST',body:JSON.stringify(payload)});
+    $('analyzeStatus').textContent='完成 '+d.run_id; toast('分析完成');
+    await loadReports(); await loadStats(); await loadReport(d.run_id);
+  }catch(e){ $('analyzeStatus').textContent='失败：'+e.message; }
+  finally{ btn.disabled=false; }
+}
+
+async function demo(){
+  demoTimer.forEach(clearTimeout); demoTimer=[];
+  toast('演示开始：触发一次完整分析');
+  await runAnalyze(false);
+  const secs=['sec-overview','sec-plan','sec-grounding','sec-findings','sec-risks','sec-facts'];
+  secs.forEach((id,i)=>{
+    demoTimer.push(setTimeout(()=>{
+      document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.sec===id));
+      const el=$(id); if(el){ el.scrollIntoView({behavior:'smooth',block:'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+    },900+i*1900));
+  });
+}
+
+$('btnAnalyze').onclick=()=>runAnalyze(false);
+$('btnInbox').onclick=()=>runAnalyze(true);
+$('btnDemo').onclick=demo;
+$('btnRefresh').onclick=()=>{loadReports();loadStats();};
+document.querySelectorAll('.nav-item').forEach(n=>n.onclick=()=>{
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  n.classList.add('active'); const el=$(n.dataset.sec); if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+});
+
+loadHealth(); loadStats(); loadReports(); setInterval(loadHealth,30000);
+</script>
+</body>
+</html>
