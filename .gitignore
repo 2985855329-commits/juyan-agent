@@ -1,0 +1,35 @@
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# 本地数据库（运行后生成）
+*.db
+*.sqlite
+*.sqlite3
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# IDE 项目元数据（保留目录本身，忽略内部缓存）
+.codebuddy/cache/
+
+# 环境变量与密钥
+.env
+*.key
+
+# 推送脚本（含敏感用法，不提交）
+push_to_github.sh
+
+# SSH 部署私钥
+.deploy_key
+.deploy_key.pub
