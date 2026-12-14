@@ -1,0 +1,19 @@
+services:
+  juyang-agent:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: juyang-agent
+    ports:
+      - "8765:8765"
+    volumes:
+      - ../data:/app/data
+      - ../output:/app/output
+    environment:
+      JUYANG_HOST: 0.0.0.0
+      JUYANG_PORT: "8765"
+      JUYANG_LLM_MODE: mock
+      JUYANG_API_KEY: juyang-local-2026
+      JUYANG_DB_PATH: /app/output/juyang.db
+      JUYANG_INBOX_DIR: /app/data/inbox
+    restart: unless-stopped
