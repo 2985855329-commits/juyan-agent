@@ -1,0 +1,67 @@
+{
+  "service": {
+    "host": "127.0.0.1",
+    "port": 8765,
+    "api_key": "juyang-local-2026"
+  },
+  "storage": {
+    "db_path": "output/juyang.db",
+    "inbox_dir": "data/inbox"
+  },
+  "analysis": {
+    "llm_mode": "mock",
+    "max_steps": 12
+  },
+  "risk_rules": {
+    "escalation_words": [
+      "投诉",
+      "曝光",
+      "12315",
+      "律师",
+      "消协",
+      "差评",
+      "媒体"
+    ],
+    "no_reply_words": [
+      "没人回",
+      "没人理",
+      "一直等",
+      "没有回复",
+      "不回复",
+      "等多久",
+      "超时"
+    ],
+    "negative_words": [
+      "生气",
+      "失望",
+      "太差",
+      "愤怒",
+      "无语",
+      "受不了",
+      "几次了"
+    ],
+    "refund_promise_words": [
+      "给你退款",
+      "为您退款",
+      "安排退款",
+      "会退款",
+      "退款申请",
+      "已提交退款"
+    ],
+    "high_amount_threshold": 1000,
+    "session_gap_hours": 12,
+    "repeat_threshold": 2
+  },
+  "notifier": {
+    "enabled": false,
+    "wecom_webhook": "",
+    "feishu_webhook": "",
+    "notify_levels": [
+      "高"
+    ]
+  },
+  "scheduler": {
+    "enabled": false,
+    "interval_seconds": 300
+  }
+}
